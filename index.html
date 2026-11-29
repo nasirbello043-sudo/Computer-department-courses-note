@@ -89,7 +89,7 @@ nav a{flex:1;display:flex;flex-direction:column;align-items:center;justify-conte
 </head>
 <body>
 <header><button id="mt" aria-label="Menu">&#9776;</button>
-<a class="br" href="index.html"><img id="lg" src="site/logo.png" alt=""><div><b id="nm">Learning Hub</b><small id="sh">FUE Kontagora</small></div></a></header>
+<a class="br" href="index.html"><img id="lg" src="site/logo.png" alt=""><div><b id="nm">Learning Hub</b><small id="sh">FUE Kontagora</small></div></a><a id="acct" href="#" aria-label="My account"><svg width="22" height="22" viewBox="0 0 24 24" fill="#fff"><circle cx="12" cy="8" r="4.2"/><path d="M3.5 21c0-4.6 3.8-7.5 8.5-7.5s8.5 2.9 8.5 7.5z"/></svg></a></header>
 <aside id="sb"><input id="q" type="search" placeholder="Search course or code..." autocomplete="off"><div class="l">Departments</div><div id="dl"></div></aside>
 <div id="bd"></div>
 <main>
@@ -194,6 +194,20 @@ init();
 <script src="account/config.js"></script>
 <script src="account/hub.js"></script>
 <script>
+/* Login first: visitors who are not signed in are sent to the login page. */
+(function () {
+  var root = document.documentElement;
+  root.style.visibility = 'hidden';
+  var show = function () { root.style.visibility = ''; };
+  setTimeout(show, 5000);
+  if (!window.HUB || !HUB.ready) return show();
+  HUB.ensureReady().then(function () { return HUB.user(); }).then(function (u) {
+    if (u) return show();
+    location.replace('account/login.html?next=' + encodeURIComponent(location.pathname + location.search));
+  }).catch(show);
+})();
+</script>
+<script>
 /* Learning Hub menu: the hamburger opens and closes the menu, Departments folds open and shut.
    Under My: Library, Favourite, My Courses (sign-in needed). Under More: About us, Contact us, White paper, Feedback, Sign in. */
 (function () {
@@ -261,11 +275,48 @@ init();
     '</div>' +
     '<a class="lh-item" href="' + ROOT + 'tools/whitepaper.html">White paper</a>' +
     '<a class="lh-item" href="' + ROOT + 'account/feedback.html">Feedback</a>' +
-    '<a class="lh-item" href="' + ROOT + 'account/login.html">Sign in</a>';
+    '<a class="lh-item" id="lh-sign" href="' + ROOT + 'account/login.html">Sign in</a>';
   sb.appendChild(more);
 
   var contactBtn = $('#lh-contact-btn'), contact = $('#lh-contact');
   contactBtn.onclick = function () { contact.style.display = contact.style.display === 'none' ? '' : 'none'; };
+
+  /* Signed in: account icon in the header, account card on top of the menu, Sign out at the bottom */
+  var st = document.createElement('style');
+  st.textContent = '#acct{margin-left:auto;display:none;width:40px;height:40px;border-radius:50%;background:#ffffff1a;border:2px solid #e8c96a;align-items:center;justify-content:center}' +
+    '#acct.on{display:flex}' +
+    '#sb .lh-me{display:flex;gap:12px;align-items:center;background:#ffffff14;border:1px solid #ffffff1f;border-radius:12px;padding:12px;margin:0 0 12px}' +
+    '#sb .lh-av{flex:0 0 44px;width:44px;height:44px;border-radius:50%;background:#e8c96a;color:#1b4332;display:flex;align-items:center;justify-content:center;font:800 1.2rem Inter,system-ui,Arial,sans-serif}' +
+    '#sb .lh-me b{display:block;color:#fff;font:700 .98rem Inter,system-ui,Arial,sans-serif;word-break:break-word}' +
+    '#sb .lh-me small{display:block;color:#e8c96a;font-size:.78rem;margin-top:3px}' +
+    '#sb .lh-out{margin-top:14px;text-align:center;color:#ffb4a8;border-color:#ffffff26}';
+  document.head.appendChild(st);
+  $('#acct').onclick = function (e) { e.preventDefault(); mt.click(); };
+
+  if (window.HUB && HUB.ready) {
+    HUB.ensureReady().then(function () { return HUB.user(); }).then(function (u) {
+      if (!u) return;
+      var sign = $('#lh-sign'); if (sign) sign.remove();
+      $('#acct').classList.add('on');
+      return HUB.profile().then(function (p) {
+        var md = u.user_metadata || {};
+        var name = (p && p.full_name) || md.full_name || md.name || u.email || 'My account';
+        var dept = ((p && p.department) || '').replace(/-/g, ' ').replace(/\b\w/g, function (l) { return l.toUpperCase(); });
+        var card = document.createElement('div');
+        card.className = 'lh-me';
+        var av = document.createElement('div'); av.className = 'lh-av'; av.textContent = name.charAt(0).toUpperCase();
+        var info = document.createElement('div');
+        var nm = document.createElement('b'); nm.textContent = name; info.appendChild(nm);
+        var dp = document.createElement('small'); dp.textContent = dept || 'Department not set'; info.appendChild(dp);
+        card.appendChild(av); card.appendChild(info);
+        sb.insertBefore(card, sb.firstChild);
+        var out = document.createElement('button');
+        out.type = 'button'; out.className = 'lh-item lh-out'; out.textContent = 'Sign out';
+        out.onclick = function () { HUB.client().auth.signOut().then(function () { location.href = ROOT + 'account/login.html'; }); };
+        sb.appendChild(out);
+      });
+    });
+  }
 })();
 
 </script>
