@@ -99,7 +99,7 @@ h1{margin:0;text-align:center;font:700 44px/1.1 Georgia,'Times New Roman',serif;
   document.getElementById('toReg').onclick=function(e){e.preventDefault(); log.hidden=true; reg.hidden=false;};
   document.querySelectorAll('[data-eye]').forEach(function(b){ b.onclick=function(){ var i=document.getElementById(b.getAttribute('data-eye')); i.type=i.type==='password'?'text':'password'; }; });
   if(!window.HUB||!HUB.ready){ document.getElementById('note').style.display='block'; }
-  function next(){ var n=new URLSearchParams(location.search).get('next'); return n||'../account/my-courses.html'; }
+  function next(){ var n=new URLSearchParams(location.search).get('next'); return n||'../index.html'; }
   function fail(m){ err.textContent=m; err.style.display='block'; }
   function wait(){ return HUB.ensureReady().then(function(c){ if(!c){ fail('Sign-in is not connected yet.'); return null;} return c; }); }
   document.getElementById('regForm').onsubmit=function(e){
@@ -122,7 +122,7 @@ h1{margin:0;text-align:center;font:700 44px/1.1 Georgia,'Times New Roman',serif;
   };
   document.querySelectorAll('[data-google]').forEach(function(b){ b.onclick=function(){
     wait().then(function(c){ if(!c) return;
-      return c.auth.signInWithOAuth({ provider:'google', options:{ redirectTo: location.origin + location.pathname.replace(/login\.html$/,'my-courses.html') } });
+      return c.auth.signInWithOAuth({ provider:'google', options:{ redirectTo: location.origin + location.pathname.replace(/account\/login\.html$/,'') } });
     });
   }; });
 })();
