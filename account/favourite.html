@@ -52,8 +52,8 @@ body{margin:0;font-family:Inter,system-ui,Arial,sans-serif;color:#0d1b2a;backgro
 
 </style></head><body data-list="favourite" data-heart="1"><header class="top"><button class="menu" aria-label="Menu"><svg width="26" height="26" viewBox="0 0 24 24" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><img class="logo" src="../site/logo.png" alt=""><div class="brand"><b>Learning Hub</b><small>FUE KONTAGORA</small></div></header><section class="banner"><div class="ic"><svg width="50" height="50" viewBox="0 0 24 24" fill="#0b4d2a"><path d="M12 21s-7.5-4.6-9.8-9.2C.7 8.4 2.7 4.5 6.6 4.5c2.2 0 3.8 1.2 5.4 3 1.6-1.8 3.2-3 5.4-3 3.9 0 5.9 3.9 4.4 7.3C19.5 16.4 12 21 12 21z"/></svg></div><div><h1>My Favourite</h1><p>Courses you&#8217;ve marked as favourite</p></div></section><div class="tabs"></div><main id="grid"></main><div id="empty">Nothing here yet. Press and hold a course on your phone (or right-click on a computer) and choose Add to Library or Add to Favourite.</div><script>
 window.HUB_CONFIG = {
-  supabaseUrl: 'PASTE_YOUR_SUPABASE_URL',
-  supabaseAnonKey: 'PASTE_YOUR_SUPABASE_ANON_KEY'
+  supabaseUrl: 'https://eetwfgrsxcwcewgffgng.supabase.co',
+  supabaseAnonKey: 'sb_publishable_dvuY3UlNSD3qVVDIvf4dWQ_6fBLKb0M'
 };
 </script>
 <script>
@@ -311,4 +311,29 @@ window.HUB_CONFIG = {
   });
 })();
 
-</script></body></html>
+</script><style>
+#dbd{position:fixed;inset:0;background:#0008;opacity:0;pointer-events:none;transition:.25s;z-index:998}
+#dbd.o{opacity:1;pointer-events:auto}
+#dsb{position:fixed;top:0;left:0;bottom:0;width:min(300px,82vw);background:#0f3d27;transform:translateX(-100%);transition:.28s;z-index:999;padding:22px 16px;overflow:auto;font-family:Inter,system-ui,Arial,sans-serif}
+#dsb.o{transform:none}
+#dsb h4{color:#e8c96a;font:600 .72rem/1 Inter,system-ui,Arial,sans-serif;letter-spacing:.14em;text-transform:uppercase;margin:18px 4px 10px}
+#dsb a,#dsb button{display:block;width:100%;box-sizing:border-box;background:#ffffff0d;border:1px solid #ffffff1a;border-radius:10px;color:#fff;padding:13px 14px;margin:0 0 8px;font:600 .95rem Inter,system-ui,Arial,sans-serif;text-align:left;text-decoration:none;cursor:pointer}
+#dsb a.on{background:#e8c96a;color:#1b4332}
+</style>
+<div id="dbd"></div>
+<aside id="dsb"><h4>Learning Hub</h4><a href="../index.html">Home</a><h4>My</h4><a href="library.html">My Library</a><a href="favourite.html" class="on">My Favourite</a><a href="my-courses.html">My Courses</a><h4>More</h4><a href="feedback.html">Feedback</a><button type="button" id="dso">Sign out</button></aside>
+<script>
+(function () {
+  var b = document.querySelector('.menu'), sb = document.getElementById('dsb'), bd = document.getElementById('dbd');
+  if (!b || !sb) return;
+  function set(o) { sb.classList.toggle('o', o); bd.classList.toggle('o', o); }
+  b.onclick = function (e) { e.stopPropagation(); set(!sb.classList.contains('o')); };
+  bd.onclick = function () { set(false); };
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') set(false); });
+  document.getElementById('dso').onclick = function () {
+    var c = window.HUB && HUB.client();
+    (c ? c.auth.signOut() : Promise.resolve()).then(function () { location.href = 'login.html'; });
+  };
+})();
+</script>
+</body></html>
