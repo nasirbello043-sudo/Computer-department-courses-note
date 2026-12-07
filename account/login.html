@@ -28,9 +28,14 @@ h1{margin:0;text-align:center;font:700 44px/1.1 Georgia,'Times New Roman',serif;
 .field .eye{background:none;border:0;padding:0;display:flex}
 .chev{flex:0 0 auto}
 .agree{display:flex;align-items:center;gap:12px;margin:8px 4px 18px;font-size:15px;color:#14221c}
-.agree .box{flex:0 0 26px;width:26px;height:26px;border-radius:7px;background:#0b4d2a;display:flex;align-items:center;justify-content:center}
-.agree input{display:none}
-.agree a{color:#0b4d2a;font-weight:600;text-decoration:none}
+.agree{position:relative;cursor:pointer;align-items:flex-start}
+.agree .box{flex:0 0 26px;width:26px;height:26px;border-radius:7px;background:#fff;border:2px solid #0b4d2a;display:flex;align-items:center;justify-content:center;margin-top:1px}
+.agree .box svg{opacity:0}
+.agree input{position:absolute;opacity:0;width:26px;height:26px;margin:0;left:0;top:0;cursor:pointer}
+.agree input:checked + .box{background:#0b4d2a}
+.agree input:checked + .box svg{opacity:1}
+.agree input:focus-visible + .box{outline:3px solid #e8c96a}
+.agree a{color:#0b4d2a;font-weight:600;text-decoration:underline}
 .btn{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;height:60px;border-radius:32px;border:0;background:#0b4d2a;color:#fff;font:700 21px Inter,sans-serif;cursor:pointer}
 .btn svg{width:24px;height:24px}
 .or{display:flex;align-items:center;gap:14px;color:#6b7670;margin:18px 0;font-size:16px}
@@ -64,11 +69,11 @@ h1{margin:0;text-align:center;font:700 44px/1.1 Georgia,'Times New Roman',serif;
       <svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0b4d2a" stroke-width="2.4" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></label>
     <label class="field"><svg viewBox="0 0 24 24" fill="#0b4d2a"><path d="M6 10V8a6 6 0 1 1 12 0v2h1v12H5V10zm2 0h8V8a4 4 0 0 0-8 0z"/></svg><input name="password" id="pw" type="password" placeholder="Password" minlength="8" required><button class="eye" type="button" data-eye="pw" aria-label="show password"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#3a4a40" stroke-width="2" stroke-linecap="round"><path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path d="M3 3l18 18"/></svg></button></label>
     <label class="field"><svg viewBox="0 0 24 24" fill="#0b4d2a"><path d="M6 10V8a6 6 0 1 1 12 0v2h1v12H5V10zm2 0h8V8a4 4 0 0 0-8 0z"/></svg><input name="confirm" id="pw2" type="password" placeholder="Confirm Password" minlength="8" required><button class="eye" type="button" data-eye="pw2" aria-label="show password"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#3a4a40" stroke-width="2" stroke-linecap="round"><path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path d="M3 3l18 18"/></svg></button></label>
-    <label class="agree"><span class="box"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6"/></svg></span><input type="checkbox" name="terms" checked required> I agree to the <a href="../tools/about.html">Terms of Service</a>&nbsp;and&nbsp;<a href="../tools/about.html">Privacy Policy</a></label>
+    <label class="agree"><input type="checkbox" name="terms" id="terms"><span class="box"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6"/></svg></span><span>I have read and accept the <a href="../terms.html" target="_blank" rel="noopener">Terms of Service</a> and the <a href="../privacy.html" target="_blank" rel="noopener">Privacy Policy</a>.</span></label>
     <button class="btn" type="submit">Register <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
   </form>
   <div class="or">or</div>
-  <button class="btn gbtn" type="button" data-google><img width="26" height="26" alt="" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'><path fill='%234285F4' d='M45 24.5c0-1.6-.1-3.1-.4-4.5H24v8.5h11.8c-.5 2.7-2.1 5-4.4 6.6v5.5h7.1c4.2-3.8 6.5-9.5 6.5-16.1z'/><path fill='%2334A853' d='M24 46c6 0 11-2 14.6-5.4l-7.1-5.5c-2 1.3-4.5 2.1-7.5 2.1-5.8 0-10.6-3.9-12.4-9.1H4.3v5.7C7.9 41.1 15.3 46 24 46z'/><path fill='%23FBBC05' d='M11.6 28.1c-.4-1.3-.7-2.7-.7-4.1s.3-2.8.7-4.1v-5.7H4.3C2.8 17.2 2 20.5 2 24s.8 6.8 2.3 9.8l7.3-5.7z'/><path fill='%23EA4335' d='M24 10.7c3.3 0 6.2 1.1 8.5 3.3l6.3-6.3C34.9 4.1 29.9 2 24 2 15.3 2 7.9 6.9 4.3 14.2l7.3 5.7c1.8-5.2 6.6-9.2 12.4-9.2z'/></svg>"> Sign up with Google</button>
+  <button class="btn gbtn" type="button" data-google data-terms><img width="26" height="26" alt="" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'><path fill='%234285F4' d='M45 24.5c0-1.6-.1-3.1-.4-4.5H24v8.5h11.8c-.5 2.7-2.1 5-4.4 6.6v5.5h7.1c4.2-3.8 6.5-9.5 6.5-16.1z'/><path fill='%2334A853' d='M24 46c6 0 11-2 14.6-5.4l-7.1-5.5c-2 1.3-4.5 2.1-7.5 2.1-5.8 0-10.6-3.9-12.4-9.1H4.3v5.7C7.9 41.1 15.3 46 24 46z'/><path fill='%23FBBC05' d='M11.6 28.1c-.4-1.3-.7-2.7-.7-4.1s.3-2.8.7-4.1v-5.7H4.3C2.8 17.2 2 20.5 2 24s.8 6.8 2.3 9.8l7.3-5.7z'/><path fill='%23EA4335' d='M24 10.7c3.3 0 6.2 1.1 8.5 3.3l6.3-6.3C34.9 4.1 29.9 2 24 2 15.3 2 7.9 6.9 4.3 14.2l7.3 5.7c1.8-5.2 6.6-9.2 12.4-9.2z'/></svg>"> Sign up with Google</button>
   <div class="links">Already have an account? <a href="#" id="toLogin">Login Here</a></div>
 </div>
 <div id="log" hidden>
@@ -105,6 +110,7 @@ h1{margin:0;text-align:center;font:700 44px/1.1 Georgia,'Times New Roman',serif;
   document.getElementById('regForm').onsubmit=function(e){
     e.preventDefault(); err.style.display='none';
     var f=e.target;
+    if(!f.terms.checked){ return fail('Please tick the box to accept the Terms of Service and Privacy Policy.'); }
     if(f.password.value!==f.confirm.value){ return fail('The two passwords do not match.'); }
     wait().then(function(c){ if(!c) return;
       return c.auth.signUp({ email:f.email.value, password:f.password.value,
@@ -121,6 +127,7 @@ h1{margin:0;text-align:center;font:700 44px/1.1 Georgia,'Times New Roman',serif;
     });
   };
   document.querySelectorAll('[data-google]').forEach(function(b){ b.onclick=function(){
+    if(b.hasAttribute('data-terms') && !document.getElementById('terms').checked){ return fail('Please tick the box to accept the Terms of Service and Privacy Policy.'); }
     wait().then(function(c){ if(!c) return;
       return c.auth.signInWithOAuth({ provider:'google', options:{ redirectTo: location.origin + location.pathname.replace(/account\/login\.html$/,'') } });
     });
