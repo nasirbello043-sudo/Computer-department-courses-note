@@ -1,6 +1,6 @@
 # Last run report
 
-2026-12-07 16:59 UTC
+2026-12-08 16:28 UTC
 
 - Groq keys: 1 | model: openai/gpt-oss-120b
 - Cloudflare account ID: MISSING | Cloudflare token: MISSING
@@ -9,7 +9,7 @@
 - Glitches caught and rewritten: 0 | tokens used: 0
 - Lessons finished this run: 0 | lessons skipped (will be retried): 0
 - Why the run stopped: finished all it could
-- Pictures waiting: 73 | already done: 41
+- Pictures waiting: 72 | already done: 41
 
 ## What happened
 
