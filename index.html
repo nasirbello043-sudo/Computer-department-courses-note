@@ -86,6 +86,7 @@ nav a{flex:1;display:flex;flex-direction:column;align-items:center;justify-conte
 
 @media(min-width:900px){.shelf{grid-template-columns:repeat(3,1fr)!important;max-width:1180px;gap:18px}}
 </style>
+<style>#dl .fh{color:#e8c96a;font:700 .7rem/1.3 Inter,system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;margin:18px 4px 6px}#dl .dn{display:block;flex:1;min-width:0;text-align:left}#dl small{display:block;color:#ffffffa6;font-weight:500;font-size:.72rem;line-height:1.3;margin-top:2px;white-space:normal}</style>
 </head>
 <body>
 <header><button id="mt" aria-label="Menu">&#9776;</button>
@@ -125,8 +126,11 @@ function list(){return C.filter(c=>{
   if(st.d)return ds(c).includes(st.d);
   return st.m==='all'||(st.m==='general'?ds(c).includes('general'):isDept(c))})}
 function side(){const n=k=>C.filter(c=>ds(c).includes(k)).length;
-  $('#dl').innerHTML=[['',`All courses`,C.length],['general','General Courses',n('general')],...D.map(d=>[d.id,d.name,n(d.id)])]
-   .map(([id,nm,k])=>`<button data-d="${esc(id)}" class="${(st.d||'')===id?'on':''}">${esc(nm)}<i>${k}</i></button>`).join('')}
+  const btn=(id,nm,k,sub)=>`<button data-d="${esc(id)}" class="${(st.d||'')===id?'on':''}"><span class="dn">${esc(nm)}${sub?`<small>${esc(sub)}</small>`:''}</span><i>${k}</i></button>`;
+  const sub=d=>{const f=d.full||'',m=f.match(/^(.*?)\s*\(([^)]*)\)\s*$/),base=m?m[1]:f,deg=m?m[2].split('/')[0].trim():'';return [base!==d.name?base:'',deg].filter(Boolean).join(' · ')};
+  let h=btn('','All courses',C.length)+btn('general','General Courses',n('general')),f=null;
+  D.forEach(d=>{const fc=d.faculty||'Other';if(fc!==f){f=fc;h+=`<div class="fh">${esc(fc)}</div>`}h+=btn(d.id,d.name,n(d.id),sub(d))});
+  $('#dl').innerHTML=h}
 function shelf(){const L=list();
   $('#ct').textContent=L.length+(L.length===1?' course':' courses');
   const dn=st.d?(st.d==='general'?'General Courses':(D.find(d=>d.id===st.d)||{}).name):null;
@@ -143,10 +147,12 @@ function shelf(){const L=list();
     const row=`<div class="btns full">${bOpen}${bSum}${bDl}</div>`;
     return`<div class="crd"><div class="top"><a class="cov" href="${open}"><div class="cv" data-c="${esc(c.id)}"><div class="ph" style="--h:${t.hue}"><b class="lbl">${esc(top)}</b>${cover}</div></div></a><div class="inf"><a class="nm" href="${open}">${esc(c.title)}</a><div class="mt">${c.manual?'Ready to read':c.ready+' of '+c.total+' lessons'}</div><div class="pr"><i style="width:${p}%"></i></div><div class="tag ${pdf?'pdf':'html'}">${label}</div></div></div>${row}</div>`
     }).join('')
-   :'<div class="empty">No courses here yet.</div>';
+   :`<div class="empty">${st.d&&st.d!=='general'&&!st.q?'Courses coming soon for this department.':'No courses here yet.'}</div>`;
   document.querySelectorAll('#sf [data-c]').forEach(el=>probe(`courses/images/cover-${el.dataset.c}`,u=>{el.innerHTML=`<img src="${u}" alt="">`}))}
 function all(){side();shelf();document.querySelectorAll('#fb [data-m]').forEach(b=>b.classList.toggle('on',!st.d&&b.dataset.m===st.m))}
 const slugOf=t=>t.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'');
+const dkey=t=>String(t).toLowerCase().replace(/\([^)]*\)/g,' ').replace(/&/g,' and ').split(/[^a-z0-9]+/).filter(w=>w&&!['education','and','of','the'].includes(w)).join('-');
+const canon=x=>{const k=dkey(x),d=D.find(d=>(d.keys||[]).includes(k));return d?d.id:slugOf(x)};
 async function loadManual(){
   let txt='';try{txt=await fetch('manual-upload.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'')}catch(e){}
   const out=[];
@@ -160,7 +166,7 @@ async function loadManual(){
     const url=fmt==='pdf'?`manual/pdf/${id}.pdf`:`manual/html/${id}.html`;
     let ok=false;try{ok=(await fetch(url,{method:'HEAD',cache:'no-store'})).ok}catch(e){}
     if(!ok)continue;  // no file, no card
-    const depts=flags.filter(f=>f.startsWith('dept=')).flatMap(f=>f.slice(5).split('+')).filter(Boolean);
+    const depts=[...new Set(flags.filter(f=>f.startsWith('dept=')).flatMap(f=>f.slice(5).split('+')).map(x=>x.trim()).filter(Boolean).map(canon).filter(Boolean))];
     const code=(flags.find(f=>f.startsWith('code='))||'').slice(5).toUpperCase();
     const school=flags.includes('school');
     out.push({id,title,total:1,ready:1,theme:{hue:[...title].reduce((a,c)=>a+c.charCodeAt(0),0)%360,code:title.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,4)},
