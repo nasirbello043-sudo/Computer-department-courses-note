@@ -1516,22 +1516,71 @@ def save(p, d):
     json.dump(d, open(p, "w", encoding="utf-8"), indent=1, ensure_ascii=False)
 
 
+def dkey(t):
+    """Matching key for a department name: ignores capitals, spaces, '&', brackets and the words Education/and/of/the."""
+    t = re.sub(r"\([^)]*\)", " ", str(t).lower().replace("&", " and "))
+    skip = {"education", "and", "of", "the"}
+    return "-".join(w for w in re.split(r"[^a-z0-9]+", t) if w and w not in skip)
+
+
+_DEPTS = None
+
+
+def school_departments():
+    """departments.txt as [{id, name, full, faculty, keys}]. '## Faculty' lines group the departments under them;
+    a line is 'Short name | Full official name (degree)'. Course tags may use the short or the full name."""
+    global _DEPTS
+    if _DEPTS is not None:
+        return _DEPTS
+    out, faculty = [], ""
+    if os.path.exists("departments.txt"):
+        for raw in open("departments.txt", encoding="utf-8"):
+            line = raw.strip()
+            if line.startswith("##"):
+                faculty = line.lstrip("#").strip()
+                continue
+            if not line or line.startswith("#"):
+                continue
+            name, _, full = line.partition("|")
+            name, full = name.strip(), full.strip()
+            did = slug(name)
+            if not did or did == "general" or any(d["id"] == did for d in out):
+                continue
+            keys = [dkey(name)] + [dkey(p) for p in re.sub(r"\([^)]*\)", " ", full).split("/")]
+            for part in re.findall(r"\(([^)]*)\)", full):
+                keys += [dkey(p) for p in part.split("/") if "&" in p]
+            out.append({"id": did, "name": name, "full": full or name, "faculty": faculty,
+                        "keys": sorted({k for k in keys if k})})
+    _DEPTS = out
+    return out
+
+
+def resolve_dept(x):
+    k = dkey(x)
+    for d in school_departments():
+        if k in d["keys"]:
+            return d["id"]
+    return slug(x)
+
+
 def depts_of(flags):
     d = next((f[5:].split("+") for f in flags if f.startswith("dept=")), [])
-    return sorted({slug(x) for x in d if slug(x)}) or ["general"]
+    return sorted({resolve_dept(x) for x in d if slug(x)}) or ["general"]
 
 
 def write_departments(entries):
-    """courses/departments.json from departments.txt, plus any department a course tag mentions."""
-    names = [l.strip() for l in open("departments.txt", encoding="utf-8")
-             if l.strip() and not l.lstrip().startswith("#")] if os.path.exists("departments.txt") else []
-    out = {slug(n): n for n in names if slug(n) and slug(n) != "general"}
+    """courses/departments.json: every department in departments.txt (even with no courses yet),
+    plus any other department a course tag mentions."""
+    out = [dict(d) for d in school_departments()]
+    known = {d["id"] for d in out}
     for _, _, flags in entries:
         for d in depts_of(flags):
-            if d != "general" and d not in out:
-                out[d] = d.replace("-", " ").title()
+            if d != "general" and d not in known:
+                known.add(d)
+                nm = d.replace("-", " ").title()
+                out.append({"id": d, "name": nm, "full": nm, "faculty": "Other", "keys": [dkey(d)]})
     if SHARED_WRITES:
-        save("courses/departments.json", [{"id": k, "name": v} for k, v in out.items()])
+        save("courses/departments.json", out)
 
 
 def write_knowledge(entries):
