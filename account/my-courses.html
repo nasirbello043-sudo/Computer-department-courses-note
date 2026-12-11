@@ -126,6 +126,30 @@ window.HUB_CONFIG = {
       });
     },
     catalogue: function () {
+      return Promise.all([
+        HUB._cat(),
+        fetch(ROOT + 'courses/departments.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : []; }).catch(function () { return []; })
+      ]).then(function (r) {
+        var out = r[0], dl = r[1];
+        function dkey(t) {
+          return String(t).toLowerCase().replace(/\([^)]*\)/g, ' ').replace(/&/g, ' and ').split(/[^a-z0-9]+/)
+            .filter(function (w) { return w && ['education', 'and', 'of', 'the'].indexOf(w) < 0; }).join('-');
+        }
+        function canon(x) {
+          var k = dkey(x);
+          for (var i = 0; i < dl.length; i++) if ((dl[i].keys || []).indexOf(k) >= 0) return dl[i].id;
+          return String(x).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+        }
+        out.forEach(function (c) {
+          if (!c.manual) return;
+          var seen = {};
+          c.depts = (c.depts || []).map(canon).filter(function (d) { if (!d || seen[d]) return false; seen[d] = 1; return true; });
+          if (!c.depts.length) c.depts = ['general'];
+        });
+        return out;
+      });
+    },
+    _cat: function () {
       var out = [];
       return fetch(ROOT + 'courses/index.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : []; })
         .catch(function () { return []; })
@@ -293,7 +317,7 @@ window.HUB_CONFIG = {
         return HUB.catalogue().then(function (all) {
           var mine = all.filter(function (c) { return (c.depts || []).indexOf(dept) >= 0; });
           render(mine);
-          if (!mine.length) empty.textContent = 'No courses for your department yet.';
+          if (!mine.length) empty.textContent = 'Courses coming soon for your department.';
         });
       });
       return;
