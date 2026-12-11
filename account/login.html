@@ -95,7 +95,15 @@ h1{margin:0;text-align:center;font:700 44px/1.1 Georgia,'Times New Roman',serif;
   var reg=document.getElementById('reg'), log=document.getElementById('log'), err=document.getElementById('err');
   var deptSel=document.getElementById('dept');
   fetch('../courses/departments.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():[]}).catch(function(){return []})
-    .then(function(list){ list.forEach(function(d){ var o=document.createElement('option'); o.value=d.id; o.textContent=d.name; deptSel.appendChild(o); }); });
+    .then(function(list){
+      var groups={}, order=[];
+      list.forEach(function(d){
+        var f=d.faculty||'Other';
+        if(!groups[f]){ var g=document.createElement('optgroup'); g.label=f; groups[f]=g; order.push(g); }
+        var o=document.createElement('option'); o.value=d.id; o.textContent=d.name; groups[f].appendChild(o);
+      });
+      order.forEach(function(g){ deptSel.appendChild(g); });
+    });
   document.getElementById('toLogin').onclick=function(e){e.preventDefault(); reg.hidden=true; log.hidden=false;};
   document.getElementById('toReg').onclick=function(e){e.preventDefault(); log.hidden=true; reg.hidden=false;};
   document.querySelectorAll('[data-eye]').forEach(function(b){ b.onclick=function(){ var i=document.getElementById(b.getAttribute('data-eye')); i.type=i.type==='password'?'text':'password'; }; });
